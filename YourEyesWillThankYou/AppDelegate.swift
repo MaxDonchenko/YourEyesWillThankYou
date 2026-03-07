@@ -1,6 +1,12 @@
 import Cocoa
 import SwiftUI
 
+private enum Defaults {
+    static let texture = "selectedTexture"
+    static let intensity = "selectedIntensity"
+    static let enabled = "overlayEnabled"
+}
+
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var overlayWindows: [NSWindow] = []
@@ -9,6 +15,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var isOverlayEnabled = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        loadSettings()
         setupMenuBar()
         createOverlayWindows()
 
@@ -18,6 +25,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             name: NSApplication.didChangeScreenParametersNotification,
             object: nil
         )
+    }
+
+    // MARK: - Persistence
+    private func loadSettings() {
+        let ud = UserDefaults.standard
+        if let t = TextureType(rawValue: ud.integer(forKey: Defaults.texture)) {
+            currentTexture = t
+        }
+        if let i = Intensity(rawValue: ud.integer(forKey: Defaults.intensity)) {
+            currentIntensity = i
+        }
+        if ud.object(forKey: Defaults.enabled) != nil {
+            isOverlayEnabled = ud.bool(forKey: Defaults.enabled)
+        }
+    }
+
+    private func saveSettings() {
+        let ud = UserDefaults.standard
+        ud.set(currentTexture.rawValue, forKey: Defaults.texture)
+        ud.set(currentIntensity.rawValue, forKey: Defaults.intensity)
+        ud.set(isOverlayEnabled, forKey: Defaults.enabled)
     }
 
     // MARK: - Menu Bar
@@ -149,6 +177,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             overlayWindows.forEach { $0.orderOut(nil) }
         }
+        saveSettings()
         rebuildMenu()
     }
 
@@ -156,6 +185,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let texture = TextureType(rawValue: sender.tag) else { return }
         currentTexture = texture
         createOverlayWindows()
+        saveSettings()
         rebuildMenu()
     }
 
@@ -163,6 +193,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let level = Intensity(rawValue: sender.tag) else { return }
         currentIntensity = level
         createOverlayWindows()
+        saveSettings()
         rebuildMenu()
     }
 
