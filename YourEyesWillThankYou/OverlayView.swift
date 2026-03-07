@@ -162,7 +162,7 @@ struct OverlayView: View {
         var rng = SeededRNG(seed: 3571)
 
         // --- Isolated tiny star dots ---
-        let starCount = Int(w * h / 300)
+        let starCount = Int(w * h / 150)
         for _ in 0..<starCount {
             let x = Double(rng.nextFloat()) * w
             let y = Double(rng.nextFloat()) * h
@@ -174,7 +174,7 @@ struct OverlayView: View {
         }
 
         // --- Star clusters (groups of dots near a center) ---
-        let clusterCount = Int(w * h / 80000)
+        let clusterCount = Int(w * h / 30000)
         for _ in 0..<clusterCount {
             let cx = Double(rng.nextFloat()) * w
             let cy = Double(rng.nextFloat()) * h
@@ -193,7 +193,7 @@ struct OverlayView: View {
         }
 
         // --- 4-point stars (cross shape, brighter) ---
-        let brightStarCount = Int(w * h / 20000)
+        let brightStarCount = Int(w * h / 8000)
         for _ in 0..<brightStarCount {
             let cx = Double(rng.nextFloat()) * w
             let cy = Double(rng.nextFloat()) * h
@@ -222,7 +222,7 @@ struct OverlayView: View {
         }
 
         // --- Comets (line with tapered tail) ---
-        let cometCount = Int(w * h / 200000) + 2
+        let cometCount = Int(w * h / 60000) + 3
         for _ in 0..<cometCount {
             let cx = Double(rng.nextFloat()) * w
             let cy = Double(rng.nextFloat()) * h
@@ -257,7 +257,7 @@ struct OverlayView: View {
         }
 
         // --- Planets (larger circles with a ring) ---
-        let planetCount = Int(w * h / 500000) + 1
+        let planetCount = Int(w * h / 150000) + 2
         for _ in 0..<planetCount {
             let cx = Double(rng.nextFloat()) * w
             let cy = Double(rng.nextFloat()) * h
@@ -284,7 +284,7 @@ struct OverlayView: View {
         let h = size.height
         var rng = SeededRNG(seed: 4219)
 
-        let hairCount = Int(w * h / 4000)
+        let hairCount = Int(w * h / 1200)
         for _ in 0..<hairCount {
             let x = Double(rng.nextFloat()) * w
             let y = Double(rng.nextFloat()) * h
@@ -311,7 +311,7 @@ struct OverlayView: View {
         }
 
         // Clusters — small clumps of hairs radiating from a point
-        let clumpCount = Int(w * h / 120000)
+        let clumpCount = Int(w * h / 30000)
         for _ in 0..<clumpCount {
             let cx = Double(rng.nextFloat()) * w
             let cy = Double(rng.nextFloat()) * h
