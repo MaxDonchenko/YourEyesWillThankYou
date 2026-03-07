@@ -32,6 +32,8 @@ struct OverlayView: View {
                 drawBurlap(context: context, size: size)
             case .filmGrain:
                 drawFilmGrain(context: context, size: size)
+            case .space:
+                drawSpace(context: context, size: size)
             }
         }
         .frame(width: screenSize.width, height: screenSize.height)
@@ -148,6 +150,129 @@ struct OverlayView: View {
 
             context.fill(ellipse, with: .color(Color(white: 0.15, opacity: a)))
             context.fill(ellipse, with: .color(Color(white: 0.85, opacity: a)))
+        }
+    }
+
+    // MARK: - Space Texture
+    private func drawSpace(context: GraphicsContext, size: CGSize) {
+        let w = size.width
+        let h = size.height
+        var rng = SeededRNG(seed: 3571)
+
+        // --- Isolated tiny star dots ---
+        let starCount = Int(w * h / 300)
+        for _ in 0..<starCount {
+            let x = Double(rng.nextFloat()) * w
+            let y = Double(rng.nextFloat()) * h
+            let r = Double(rng.nextFloat()) * 0.6 + 0.2
+            let a = alpha(&rng)
+            let dot = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            context.fill(dot, with: .color(Color(white: 0.15, opacity: a)))
+            context.fill(dot, with: .color(Color(white: 0.85, opacity: a)))
+        }
+
+        // --- Star clusters (groups of dots near a center) ---
+        let clusterCount = Int(w * h / 80000)
+        for _ in 0..<clusterCount {
+            let cx = Double(rng.nextFloat()) * w
+            let cy = Double(rng.nextFloat()) * h
+            let members = Int(rng.nextFloat() * 20) + 10
+            let spread = Double(rng.nextFloat()) * 30 + 15
+
+            for _ in 0..<members {
+                let ox = (Double(rng.nextFloat()) - 0.5) * spread * 2
+                let oy = (Double(rng.nextFloat()) - 0.5) * spread * 2
+                let r = Double(rng.nextFloat()) * 0.8 + 0.2
+                let a = alpha(&rng)
+                let dot = Path(ellipseIn: CGRect(x: cx + ox - r, y: cy + oy - r, width: r * 2, height: r * 2))
+                context.fill(dot, with: .color(Color(white: 0.15, opacity: a)))
+                context.fill(dot, with: .color(Color(white: 0.85, opacity: a)))
+            }
+        }
+
+        // --- 4-point stars (cross shape, brighter) ---
+        let brightStarCount = Int(w * h / 20000)
+        for _ in 0..<brightStarCount {
+            let cx = Double(rng.nextFloat()) * w
+            let cy = Double(rng.nextFloat()) * h
+            let arm = Double(rng.nextFloat()) * 4.0 + 2.0
+            let a = alpha(&rng) * 1.5
+
+            // Horizontal arm
+            var hPath = Path()
+            hPath.move(to: CGPoint(x: cx - arm, y: cy))
+            hPath.addLine(to: CGPoint(x: cx + arm, y: cy))
+            context.stroke(hPath, with: .color(Color(white: 0.15, opacity: a)), lineWidth: 0.5)
+            context.stroke(hPath, with: .color(Color(white: 0.85, opacity: a)), lineWidth: 0.5)
+
+            // Vertical arm
+            var vPath = Path()
+            vPath.move(to: CGPoint(x: cx, y: cy - arm))
+            vPath.addLine(to: CGPoint(x: cx, y: cy + arm))
+            context.stroke(vPath, with: .color(Color(white: 0.15, opacity: a)), lineWidth: 0.5)
+            context.stroke(vPath, with: .color(Color(white: 0.85, opacity: a)), lineWidth: 0.5)
+
+            // Center dot
+            let cr = Double(rng.nextFloat()) * 0.8 + 0.4
+            let center = Path(ellipseIn: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2))
+            context.fill(center, with: .color(Color(white: 0.15, opacity: a)))
+            context.fill(center, with: .color(Color(white: 0.85, opacity: a)))
+        }
+
+        // --- Comets (line with tapered tail) ---
+        let cometCount = Int(w * h / 200000) + 2
+        for _ in 0..<cometCount {
+            let cx = Double(rng.nextFloat()) * w
+            let cy = Double(rng.nextFloat()) * h
+            let angle = Double(rng.nextFloat()) * .pi * 2
+            let tailLen = Double(rng.nextFloat()) * 40 + 20
+            let segments = 8
+
+            for s in 0..<segments {
+                let t0 = Double(s) / Double(segments)
+                let t1 = Double(s + 1) / Double(segments)
+                let x0 = cx + cos(angle) * tailLen * t0
+                let y0 = cy + sin(angle) * tailLen * t0
+                let x1 = cx + cos(angle) * tailLen * t1
+                let y1 = cy + sin(angle) * tailLen * t1
+                let fade = 1.0 - t0
+                let a = alpha(&rng) * fade * 1.5
+                let lw = fade * 1.2 + 0.2
+
+                var seg = Path()
+                seg.move(to: CGPoint(x: x0, y: y0))
+                seg.addLine(to: CGPoint(x: x1, y: y1))
+                context.stroke(seg, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
+                context.stroke(seg, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
+            }
+
+            // Comet head
+            let hr = Double(rng.nextFloat()) * 1.0 + 0.6
+            let ha = alpha(&rng) * 1.5
+            let head = Path(ellipseIn: CGRect(x: cx - hr, y: cy - hr, width: hr * 2, height: hr * 2))
+            context.fill(head, with: .color(Color(white: 0.15, opacity: ha)))
+            context.fill(head, with: .color(Color(white: 0.85, opacity: ha)))
+        }
+
+        // --- Planets (larger circles with a ring) ---
+        let planetCount = Int(w * h / 500000) + 1
+        for _ in 0..<planetCount {
+            let cx = Double(rng.nextFloat()) * w
+            let cy = Double(rng.nextFloat()) * h
+            let pr = Double(rng.nextFloat()) * 3.0 + 2.0
+            let a = alpha(&rng) * 1.2
+
+            // Planet body
+            let body = Path(ellipseIn: CGRect(x: cx - pr, y: cy - pr, width: pr * 2, height: pr * 2))
+            context.fill(body, with: .color(Color(white: 0.15, opacity: a)))
+            context.fill(body, with: .color(Color(white: 0.85, opacity: a)))
+
+            // Ring (ellipse wider than tall)
+            let ringW = pr * 2.8
+            let ringH = pr * 0.7
+            let ring = Path(ellipseIn: CGRect(x: cx - ringW, y: cy - ringH, width: ringW * 2, height: ringH * 2))
+            context.stroke(ring, with: .color(Color(white: 0.15, opacity: a * 0.7)), lineWidth: 0.6)
+            context.stroke(ring, with: .color(Color(white: 0.85, opacity: a * 0.7)), lineWidth: 0.6)
         }
     }
 }
