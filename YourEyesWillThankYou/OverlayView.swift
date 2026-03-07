@@ -290,11 +290,10 @@ struct OverlayView: View {
             let y = Double(rng.nextFloat()) * h
             let len = Double(rng.nextFloat()) * 25 + 8
             let angle = Double(rng.nextFloat()) * .pi * 2
-            let curve = (Double(rng.nextFloat()) - 0.5) * 0.8
+            let curve = (Double(rng.nextFloat()) - 0.5) * 0.3
             let a = alpha(&rng)
             let lw = Double(rng.nextFloat()) * 0.5 + 0.15
 
-            // Each hair is a 3-point quadratic curve
             let ex = x + cos(angle) * len
             let ey = y + sin(angle) * len
             let perpAngle = angle + .pi / 2
@@ -308,38 +307,6 @@ struct OverlayView: View {
 
             context.stroke(path, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
             context.stroke(path, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
-        }
-
-        // Clusters — small clumps of hairs radiating from a point
-        let clumpCount = Int(w * h / 30000)
-        for _ in 0..<clumpCount {
-            let cx = Double(rng.nextFloat()) * w
-            let cy = Double(rng.nextFloat()) * h
-            let members = Int(rng.nextFloat() * 6) + 3
-            let baseAngle = Double(rng.nextFloat()) * .pi * 2
-            let spread = Double(rng.nextFloat()) * 0.6 + 0.3
-
-            for j in 0..<members {
-                let angle = baseAngle + (Double(j) / Double(members) - 0.5) * spread
-                let len = Double(rng.nextFloat()) * 20 + 10
-                let curve = (Double(rng.nextFloat()) - 0.5) * 0.6
-                let a = alpha(&rng)
-                let lw = Double(rng.nextFloat()) * 0.5 + 0.2
-
-                let ex = cx + cos(angle) * len
-                let ey = cy + sin(angle) * len
-                let perpAngle = angle + .pi / 2
-                let ctrlX = (cx + ex) / 2 + cos(perpAngle) * len * curve
-                let ctrlY = (cy + ey) / 2 + sin(perpAngle) * len * curve
-
-                var path = Path()
-                path.move(to: CGPoint(x: cx, y: cy))
-                path.addQuadCurve(to: CGPoint(x: ex, y: ey),
-                                  control: CGPoint(x: ctrlX, y: ctrlY))
-
-                context.stroke(path, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
-                context.stroke(path, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
-            }
         }
     }
 }
