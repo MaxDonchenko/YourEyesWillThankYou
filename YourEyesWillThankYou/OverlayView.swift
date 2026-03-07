@@ -43,12 +43,6 @@ struct OverlayView: View {
         let h = size.height
         var rng = SeededRNG(seed: 42)
 
-        // Warm paper base tint
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .color(Color(red: 1.0, green: 0.97, blue: 0.90, opacity: 0.07))
-        )
-
         // Thin wavy horizontal fiber lines
         let lineCount = Int(h / 3)
         for i in 0..<lineCount {
@@ -63,11 +57,11 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: min(x, w), y: y + wobble))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.025 + 0.008
-            let brown = Double(rng.nextFloat()) * 0.15 + 0.3
+            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
+            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
             context.stroke(
                 path,
-                with: .color(Color(red: brown, green: brown * 0.8, blue: brown * 0.5, opacity: alpha)),
+                with: .color(Color(white: shade, opacity: alpha)),
                 lineWidth: Double(rng.nextFloat()) * 0.4 + 0.2
             )
         }
@@ -78,12 +72,12 @@ struct OverlayView: View {
             let x = Double(rng.nextFloat()) * w
             let y = Double(rng.nextFloat()) * h
             let r = Double(rng.nextFloat()) * 0.8 + 0.2
-            let alpha = Double(rng.nextFloat()) * 0.03 + 0.005
-            let shade = Double(rng.nextFloat()) * 0.3 + 0.25
+            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
+            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
 
             context.fill(
                 Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                with: .color(Color(red: shade, green: shade * 0.85, blue: shade * 0.6, opacity: alpha))
+                with: .color(Color(white: shade, opacity: alpha))
             )
         }
     }
@@ -93,12 +87,6 @@ struct OverlayView: View {
         let w = size.width
         let h = size.height
         var rng = SeededRNG(seed: 137)
-
-        // Earthy base tint
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .color(Color(red: 0.95, green: 0.90, blue: 0.78, opacity: 0.06))
-        )
 
         let spacing: Double = 4.0
 
@@ -116,11 +104,11 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: min(x, w), y: y + wobble))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.02 + 0.01
-            let shade = Double(rng.nextFloat()) * 0.15 + 0.35
+            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
+            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
             context.stroke(
                 path,
-                with: .color(Color(red: shade, green: shade * 0.82, blue: shade * 0.55, opacity: alpha)),
+                with: .color(Color(white: shade, opacity: alpha)),
                 lineWidth: Double(rng.nextFloat()) * 0.6 + 0.3
             )
         }
@@ -139,11 +127,11 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: x + wobble, y: min(y, h)))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.02 + 0.01
-            let shade = Double(rng.nextFloat()) * 0.15 + 0.35
+            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
+            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
             context.stroke(
                 path,
-                with: .color(Color(red: shade, green: shade * 0.82, blue: shade * 0.55, opacity: alpha)),
+                with: .color(Color(white: shade, opacity: alpha)),
                 lineWidth: Double(rng.nextFloat()) * 0.6 + 0.3
             )
         }
