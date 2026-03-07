@@ -41,7 +41,7 @@ struct OverlayView: View {
     }
 
     private func alpha(_ rng: inout SeededRNG) -> Double {
-        let base = Double(rng.nextFloat()) * 0.04 + 0.008
+        let base = Double(rng.nextFloat()) * 0.06 + 0.015
         return min(base * intensity.alphaMultiplier, 1.0)
     }
 
