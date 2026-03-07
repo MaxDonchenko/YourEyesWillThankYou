@@ -5,6 +5,7 @@ enum TextureType: Int, CaseIterable {
     case burlap = 1
     case filmGrain = 2
     case space = 3
+    case eyelash = 4
 
     var name: String {
         switch self {
@@ -12,6 +13,7 @@ enum TextureType: Int, CaseIterable {
         case .burlap: return "Burlap"
         case .filmGrain: return "Film Grain"
         case .space: return "Space"
+        case .eyelash: return "Eyelash"
         }
     }
 }
