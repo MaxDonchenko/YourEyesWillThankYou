@@ -20,6 +20,7 @@ struct SeededRNG: RandomNumberGenerator {
 // MARK: - Overlay View
 struct OverlayView: View {
     let textureType: TextureType
+    let intensity: Intensity
     let screenSize: CGSize
 
     var body: some View {
@@ -35,6 +36,11 @@ struct OverlayView: View {
         }
         .frame(width: screenSize.width, height: screenSize.height)
         .allowsHitTesting(false)
+    }
+
+    private func alpha(_ rng: inout SeededRNG) -> Double {
+        let base = Double(rng.nextFloat()) * 0.04 + 0.008
+        return min(base * intensity.alphaMultiplier, 1.0)
     }
 
     // MARK: - Paper Texture
@@ -57,13 +63,10 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: min(x, w), y: y + wobble))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
-            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
-            context.stroke(
-                path,
-                with: .color(Color(white: shade, opacity: alpha)),
-                lineWidth: Double(rng.nextFloat()) * 0.4 + 0.2
-            )
+            let a = alpha(&rng)
+            let lw = Double(rng.nextFloat()) * 0.4 + 0.2
+            context.stroke(path, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
+            context.stroke(path, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
         }
 
         // Scattered noise dots
@@ -72,13 +75,11 @@ struct OverlayView: View {
             let x = Double(rng.nextFloat()) * w
             let y = Double(rng.nextFloat()) * h
             let r = Double(rng.nextFloat()) * 0.8 + 0.2
-            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
-            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
+            let a = alpha(&rng)
+            let ellipse = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
 
-            context.fill(
-                Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                with: .color(Color(white: shade, opacity: alpha))
-            )
+            context.fill(ellipse, with: .color(Color(white: 0.15, opacity: a)))
+            context.fill(ellipse, with: .color(Color(white: 0.85, opacity: a)))
         }
     }
 
@@ -104,13 +105,10 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: min(x, w), y: y + wobble))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
-            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
-            context.stroke(
-                path,
-                with: .color(Color(white: shade, opacity: alpha)),
-                lineWidth: Double(rng.nextFloat()) * 0.6 + 0.3
-            )
+            let a = alpha(&rng)
+            let lw = Double(rng.nextFloat()) * 0.6 + 0.3
+            context.stroke(path, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
+            context.stroke(path, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
         }
 
         // Vertical threads
@@ -127,13 +125,10 @@ struct OverlayView: View {
                 path.addLine(to: CGPoint(x: x + wobble, y: min(y, h)))
             }
 
-            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
-            let shade = Double(rng.nextFloat()) > 0.5 ? 0.85 : 0.15
-            context.stroke(
-                path,
-                with: .color(Color(white: shade, opacity: alpha)),
-                lineWidth: Double(rng.nextFloat()) * 0.6 + 0.3
-            )
+            let a = alpha(&rng)
+            let lw = Double(rng.nextFloat()) * 0.6 + 0.3
+            context.stroke(path, with: .color(Color(white: 0.15, opacity: a)), lineWidth: lw)
+            context.stroke(path, with: .color(Color(white: 0.85, opacity: a)), lineWidth: lw)
         }
     }
 
@@ -148,14 +143,11 @@ struct OverlayView: View {
             let x = Double(rng.nextFloat()) * w
             let y = Double(rng.nextFloat()) * h
             let r = Double(rng.nextFloat()) * 1.0 + 0.3
-            let bright = Double(rng.nextFloat())
-            let shade = bright > 0.5 ? 0.85 : 0.15
-            let alpha = Double(rng.nextFloat()) * 0.04 + 0.008
+            let a = alpha(&rng)
+            let ellipse = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
 
-            context.fill(
-                Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                with: .color(Color(white: shade, opacity: alpha))
-            )
+            context.fill(ellipse, with: .color(Color(white: 0.15, opacity: a)))
+            context.fill(ellipse, with: .color(Color(white: 0.85, opacity: a)))
         }
     }
 }

@@ -5,6 +5,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var overlayWindows: [NSWindow] = []
     private var currentTexture: TextureType = .paper
+    private var currentIntensity: Intensity = .medium
     private var isOverlayEnabled = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -62,6 +63,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         textureMenuItem.submenu = textureMenu
         menu.addItem(textureMenuItem)
 
+        // Intensity submenu
+        let intensityMenu = NSMenu()
+        for level in Intensity.allCases {
+            let item = NSMenuItem(
+                title: level.name,
+                action: #selector(selectIntensity(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.tag = level.rawValue
+            item.state = level == currentIntensity ? .on : .off
+            intensityMenu.addItem(item)
+        }
+
+        let intensityMenuItem = NSMenuItem(title: "Intensity", action: nil, keyEquivalent: "")
+        intensityMenuItem.submenu = intensityMenu
+        menu.addItem(intensityMenuItem)
+
         menu.addItem(NSMenuItem.separator())
 
         // Quit
@@ -110,6 +129,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let overlayView = OverlayView(
             textureType: currentTexture,
+            intensity: currentIntensity,
             screenSize: frame.size
         )
         window.contentView = NSHostingView(rootView: overlayView)
@@ -135,6 +155,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func selectTexture(_ sender: NSMenuItem) {
         guard let texture = TextureType(rawValue: sender.tag) else { return }
         currentTexture = texture
+        createOverlayWindows()
+        rebuildMenu()
+    }
+
+    @objc private func selectIntensity(_ sender: NSMenuItem) {
+        guard let level = Intensity(rawValue: sender.tag) else { return }
+        currentIntensity = level
         createOverlayWindows()
         rebuildMenu()
     }
